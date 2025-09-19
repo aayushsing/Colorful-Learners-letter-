@@ -23,7 +23,8 @@ footer{position:fixed;bottom:6px;width:100%;font-size:.8rem;color:#ddd;text-shad
 </head>
 <body>
 <video id="bg-video" autoplay muted loop playsinline>
-<source src="your-video.mp4" type="video/mp4"/>
+<source src="Colorful-Learners
+/VID_20250919_150128_178.mp4" type="video/mp4"/>
 </video>
 <canvas id="bg-canvas"></canvas>
 <div id="app">
@@ -59,7 +60,8 @@ footer{position:fixed;bottom:6px;width:100%;font-size:.8rem;color:#ddd;text-shad
 if('serviceWorker' in navigator){
   const swBlob=new Blob([`
     const CACHE='magic-v8';
-    const FILES=['./','your-video.mp4'];
+    const FILES=['./','Colorful-Learners
+/VID_20250919_150128_178.mp4'];
     self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
     self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
   `],{type:'text/javascript'});

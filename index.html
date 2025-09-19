@@ -55,10 +55,10 @@ footer{position:fixed;bottom:6px;width:100%;font-size:.8rem;color:#ddd;text-shad
 <footer>Developed by Aayush Singh</footer>
 
 <script>
-// Offline cache
+// Service worker for offline cache
 if('serviceWorker' in navigator){
   const swBlob=new Blob([`
-    const CACHE='magic-v7';
+    const CACHE='magic-v8';
     const FILES=['./','your-video.mp4'];
     self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
     self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
@@ -66,19 +66,16 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.register(URL.createObjectURL(swBlob));
 }
 
-// Bubble bg
+// Bubbles background
 const canvas=document.getElementById('bg-canvas'),ctx=canvas.getContext('2d');
-let bubbles=[];
-function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+let bubbles=[];function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
 window.onresize=resize;resize();
 for(let i=0;i<50;i++){bubbles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*5+2,dx:(Math.random()-.5)*.5,dy:(Math.random()-.5)*.5});}
 function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='rgba(255,255,255,0.3)';
-  for(let b of bubbles){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,2*Math.PI);ctx.fill();
-    b.x+=b.dx;b.y+=b.dy;if(b.x<0||b.x>canvas.width)b.dx*=-1;if(b.y<0||b.y>canvas.height)b.dy*=-1;}
-  requestAnimationFrame(draw);}
-draw();
+for(let b of bubbles){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,2*Math.PI);ctx.fill();
+b.x+=b.dx;b.y+=b.dy;if(b.x<0||b.x>canvas.width)b.dx*=-1;if(b.y<0||b.y>canvas.height)b.dy*=-1;}requestAnimationFrame(draw);}draw();
 
-// Data
+// Data arrays
 const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const numbers=Array.from({length:100},(_,i)=>''+(i+1));
 const hindi=['क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह','क्ष','त्र','ज्ञ'];
@@ -89,10 +86,37 @@ const shapes=[{text:'●',name:'Circle',img:'https://upload.wikimedia.org/wikipe
               {text:'❤',name:'Heart',img:'https://upload.wikimedia.org/wikipedia/commons/f/f0/Heart_coraz%C3%B3n.svg'},
               {text:'▭',name:'Rectangle',img:'https://upload.wikimedia.org/wikipedia/commons/3/38/Rectangle_example.png'}];
 const colors=[{name:'Red',color:'red'},{name:'Blue',color:'blue'},{name:'Green',color:'green'},
-              {name:'Yellow',color:'yellow'},{name:'Orange',color:'orange'},{name:'Purple',color:'purple'}];
-const animals=[{name:'Lion',img:'https://upload.wikimedia.org/wikipedia/commons/7/73/Lion_waiting_in_Namibia.jpg',sound:null},
-               {name:'Elephant',img:'https://upload.wikimedia.org/wikipedia/commons/3/37/African_Bush_Elephant.jpg',sound:null},
-               {name:'Dog',img:'https://upload.wikimedia.org/wikipedia/commons/5/5f/Golden_Retriever_medium-to-light-coat.jpg',sound:null}];
+{name:'Yellow',color:'yellow'},{name:'Orange',color:'orange'},{name:'Purple',color:'purple'},
+{name:'Pink',color:'pink'},{name:'Brown',color:'brown'},{name:'Gray',color:'gray'},{name:'Black',color:'black'}];
+
+const animals=[
+  {name:'Alligator',img:'https://via.placeholder.com/400x300?text=Alligator'},
+  {name:'Bear',img:'https://via.placeholder.com/400x300?text=Bear'},
+  {name:'Cat',img:'https://via.placeholder.com/400x300?text=Cat'},
+  {name:'Dog',img:'https://via.placeholder.com/400x300?text=Dog'},
+  {name:'Elephant',img:'https://via.placeholder.com/400x300?text=Elephant'},
+  {name:'Fox',img:'https://via.placeholder.com/400x300?text=Fox'},
+  {name:'Giraffe',img:'https://via.placeholder.com/400x300?text=Giraffe'},
+  {name:'Horse',img:'https://via.placeholder.com/400x300?text=Horse'},
+  {name:'Iguana',img:'https://via.placeholder.com/400x300?text=Iguana'},
+  {name:'Jaguar',img:'https://via.placeholder.com/400x300?text=Jaguar'},
+  {name:'Kangaroo',img:'https://via.placeholder.com/400x300?text=Kangaroo'},
+  {name:'Lion',img:'https://via.placeholder.com/400x300?text=Lion'},
+  {name:'Monkey',img:'https://via.placeholder.com/400x300?text=Monkey'},
+  {name:'Newt',img:'https://via.placeholder.com/400x300?text=Newt'},
+  {name:'Owl',img:'https://via.placeholder.com/400x300?text=Owl'},
+  {name:'Penguin',img:'https://via.placeholder.com/400x300?text=Penguin'},
+  {name:'Quail',img:'https://via.placeholder.com/400x300?text=Quail'},
+  {name:'Rabbit',img:'https://via.placeholder.com/400x300?text=Rabbit'},
+  {name:'Snake',img:'https://via.placeholder.com/400x300?text=Snake'},
+  {name:'Tiger',img:'https://via.placeholder.com/400x300?text=Tiger'},
+  {name:'Urial',img:'https://via.placeholder.com/400x300?text=Urial'},
+  {name:'Vulture',img:'https://via.placeholder.com/400x300?text=Vulture'},
+  {name:'Wolf',img:'https://via.placeholder.com/400x300?text=Wolf'},
+  {name:'Xerus',img:'https://via.placeholder.com/400x300?text=Xerus'},
+  {name:'Yak',img:'https://via.placeholder.com/400x300?text=Yak'},
+  {name:'Zebra',img:'https://via.placeholder.com/400x300?text=Zebra'},
+];
 
 let currentList=[],idx=0,currentType='',playing=false,interval;
 
@@ -118,6 +142,7 @@ function showItem(){
     document.querySelector('.card').style.background='rgba(255,255,255,0.15)';
     container.textContent=currentList[idx].text;img.src=currentList[idx].img;
   }else if(currentType==='animals'){
+    document.querySelector('.card').style.background='rgba(255,255,255,0.15)';
     container.textContent=currentList[idx].name[0];img.src=currentList[idx].img;
   }else{
     document.querySelector('.card').style.background='rgba(255,255,255,0.15)';

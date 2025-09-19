@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Magic Learning - By Aayush Singh</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;font-family:sans-serif;overflow:hidden;color:#fff;}
+#bg-video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-3;}
+#bg-canvas{position:fixed;top:0;left:0;z-index:-2;}
+#app{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:40px;height:100vh;text-align:center;}
+.title{font-size:2rem;text-shadow:0 0 12px #0ff;margin-bottom:10px;}
+.buttons button,#play-btn{margin:6px;padding:10px 18px;font-size:1rem;border:none;border-radius:12px;background:#00bcd4;color:#fff;cursor:pointer;transition:.3s;}
+.buttons button:hover,#play-btn:hover{transform:scale(1.1);background:#0097a7;}
+.voice-choice,.number-lang{margin:6px;font-size:.95rem;}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:80vw;max-width:350px;height:50vh;max-height:300px;background:rgba(255,255,255,0.15);border-radius:20px;backdrop-filter:blur(8px);box-shadow:0 8px 20px rgba(0,0,0,0.5);margin-top:15px;perspective:1000px;}
+#letter-container{font-size:22vw;text-shadow:0 0 25px #fff;cursor:pointer;user-select:none;}
+#img-container{position:absolute;bottom:10px;opacity:0.3;width:60%;pointer-events:none;}
+footer{position:fixed;bottom:6px;width:100%;font-size:.8rem;color:#ddd;text-shadow:0 0 3px #000;}
+@media(max-width:600px){.title{font-size:1.5rem;}#letter-container{font-size:32vw;}}
+</style>
+</head>
+<body>
+<video id="bg-video" autoplay muted loop playsinline>
+<source src="your-video.mp4" type="video/mp4"/>
+</video>
+<canvas id="bg-canvas"></canvas>
+<div id="app">
+  <h1 class="title">Magic Learning</h1>
+  <div class="buttons">
+    <button onclick="start('abc')">A–Z</button>
+    <button onclick="start('numbers')">1–100</button>
+    <button onclick="start('hindi')">क–ज्ञ</button>
+    <button onclick="start('shapes')">Shapes</button>
+    <button onclick="start('colors')">Colors</button>
+    <button onclick="start('animals')">Animals</button>
+  </div>
+  <div class="voice-choice">
+    Voice: 
+    <label><input type="radio" name="voice" value="male" checked> Boy</label>
+    <label><input type="radio" name="voice" value="female"> Girl</label>
+  </div>
+  <div class="number-lang" id="numLangDiv" style="display:none;">
+    Number Voice: 
+    <label><input type="radio" name="numLang" value="en" checked> English</label>
+    <label><input type="radio" name="numLang" value="hi"> Hindi</label>
+  </div>
+  <div class="card">
+    <div id="letter-container" onclick="blast(event)"></div>
+    <img id="img-container" src="" alt=""/>
+  </div>
+  <button id="play-btn" onclick="togglePlay()">▶ Play All</button>
+</div>
+<footer>Developed by Aayush Singh</footer>
+
+<script>
+// Offline cache
+if('serviceWorker' in navigator){
+  const swBlob=new Blob([`
+    const CACHE='magic-v7';
+    const FILES=['./','your-video.mp4'];
+    self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+  `],{type:'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob));
+}
+
+// Bubble bg
+const canvas=document.getElementById('bg-canvas'),ctx=canvas.getContext('2d');
+let bubbles=[];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+window.onresize=resize;resize();
+for(let i=0;i<50;i++){bubbles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*5+2,dx:(Math.random()-.5)*.5,dy:(Math.random()-.5)*.5});}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='rgba(255,255,255,0.3)';
+  for(let b of bubbles){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,2*Math.PI);ctx.fill();
+    b.x+=b.dx;b.y+=b.dy;if(b.x<0||b.x>canvas.width)b.dx*=-1;if(b.y<0||b.y>canvas.height)b.dy*=-1;}
+  requestAnimationFrame(draw);}
+draw();
+
+// Data
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const numbers=Array.from({length:100},(_,i)=>''+(i+1));
+const hindi=['क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह','क्ष','त्र','ज्ञ'];
+const shapes=[{text:'●',name:'Circle',img:'https://upload.wikimedia.org/wikipedia/commons/3/3d/Red_ball.png'},
+              {text:'■',name:'Square',img:'https://upload.wikimedia.org/wikipedia/commons/5/5a/Blue_square.png'},
+              {text:'▲',name:'Triangle',img:'https://upload.wikimedia.org/wikipedia/commons/4/4f/Triangle_icon.png'},
+              {text:'★',name:'Star',img:'https://upload.wikimedia.org/wikipedia/commons/1/18/Five-pointed_star.svg'},
+              {text:'❤',name:'Heart',img:'https://upload.wikimedia.org/wikipedia/commons/f/f0/Heart_coraz%C3%B3n.svg'},
+              {text:'▭',name:'Rectangle',img:'https://upload.wikimedia.org/wikipedia/commons/3/38/Rectangle_example.png'}];
+const colors=[{name:'Red',color:'red'},{name:'Blue',color:'blue'},{name:'Green',color:'green'},
+              {name:'Yellow',color:'yellow'},{name:'Orange',color:'orange'},{name:'Purple',color:'purple'}];
+const animals=[{name:'Lion',img:'https://upload.wikimedia.org/wikipedia/commons/7/73/Lion_waiting_in_Namibia.jpg',sound:null},
+               {name:'Elephant',img:'https://upload.wikimedia.org/wikipedia/commons/3/37/African_Bush_Elephant.jpg',sound:null},
+               {name:'Dog',img:'https://upload.wikimedia.org/wikipedia/commons/5/5f/Golden_Retriever_medium-to-light-coat.jpg',sound:null}];
+
+let currentList=[],idx=0,currentType='',playing=false,interval;
+
+function start(type){
+  currentType=type;idx=0;
+  if(type==='abc')currentList=letters;
+  else if(type==='numbers')currentList=numbers;
+  else if(type==='hindi')currentList=hindi;
+  else if(type==='shapes')currentList=shapes;
+  else if(type==='colors')currentList=colors;
+  else if(type==='animals')currentList=animals;
+  document.getElementById('numLangDiv').style.display=(type==='numbers')?'block':'none';
+  showItem();stopPlay();
+}
+
+function showItem(){
+  const container=document.getElementById('letter-container');
+  const img=document.getElementById('img-container');
+  if(currentType==='colors'){
+    document.querySelector('.card').style.background=currentList[idx].color;
+    container.textContent=currentList[idx].name;img.src='';
+  }else if(currentType==='shapes'){
+    document.querySelector('.card').style.background='rgba(255,255,255,0.15)';
+    container.textContent=currentList[idx].text;img.src=currentList[idx].img;
+  }else if(currentType==='animals'){
+    container.textContent=currentList[idx].name[0];img.src=currentList[idx].img;
+  }else{
+    document.querySelector('.card').style.background='rgba(255,255,255,0.15)';
+    container.textContent=currentList[idx];img.src='';
+  }
+  speak(currentList[idx].name||currentList[idx]);
+}
+
+function next(){
+  idx=(idx+1)%currentList.length;showItem();
+  if(idx===0&&playing)stopPlay();
+}
+
+function speak(text){
+  const voiceType=document.querySelector('input[name="voice"]:checked').value;
+  const numLang=document.querySelector('input[name="numLang"]:checked')?.value||'en';
+  const u=new SpeechSynthesisUtterance(text);
+  if(currentType==='numbers'){u.lang=(numLang==='hi')?'hi-IN':'en-US';}
+  else if(currentType==='hindi'){u.lang='hi-IN';}
+  else u.lang='en-US';
+  const voices=speechSynthesis.getVoices();
+  u.voice=voices.find(v=>voiceType==='male'?v.name.toLowerCase().includes('male'):v.name.toLowerCase().includes('female'))||voices[0];
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+function blast(e){
+  if(!currentList.length)return;
+  createBlast(e.clientX,e.clientY);setTimeout(next,300);
+}
+
+function createBlast(x,y){
+  for(let i=0;i<25;i++){
+    const d=document.createElement('div');
+    d.style.position='fixed';d.style.left=x+'px';d.style.top=y+'px';
+    d.style.width='10px';d.style.height='10px';
+    d.style.background=`hsl(${Math.random()*360},80%,60%)`;d.style.borderRadius='50%';d.style.pointerEvents='none';
+    document.body.appendChild(d);
+    const angle=Math.random()*2*Math.PI,dist=Math.random()*100+50;
+    const dx=Math.cos(angle)*dist,dy=Math.sin(angle)*dist;
+    d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],{duration:700,easing:'ease-out'});
+    setTimeout(()=>d.remove(),700);
+  }
+}
+
+function togglePlay(){
+  if(playing){stopPlay();return;}
+  if(!currentList.length)return;
+  playing=true;document.getElementById('play-btn').textContent='⏸ Stop';
+  interval=setInterval(()=>next(),1500);
+}
+function stopPlay(){playing=false;clearInterval(interval);document.getElementById('play-btn').textContent='▶ Play All';}
+</script>
+</body>
+</html>
